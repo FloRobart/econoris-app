@@ -13,7 +13,8 @@ class UserApiClient {
 
   final ApiClient apiClient;
 
-  static final String _baseUrl = '${AppConfig.authUrl}/users';
+  /* Read at each request: the user can choose another server while the application runs */
+  static String get _baseUrl => '${AppConfig.authUrl}/users';
 
   /// Récupère les données de l'utilisateur actuel depuis l'API.
   Future<Map<String, dynamic>> getCurrentUser() async {

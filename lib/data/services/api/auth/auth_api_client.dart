@@ -13,7 +13,8 @@ class AuthApiClient {
 
   final ApiClient apiClient;
 
-  static final String _baseUrl = '${AppConfig.authUrl}/users';
+  /* Read at each request: the user can choose another server while the application runs */
+  static String get _baseUrl => '${AppConfig.authUrl}/users';
 
   /// Request a login code to be sent to the given email. The server is expected
   /// Return the token associated with the login code, which will be used in the next step of the login process.
