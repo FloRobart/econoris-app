@@ -3,8 +3,10 @@ import 'package:econoris_app/ui/core/ui/widgets/base_app.dart';
 import 'package:econoris_app/ui/profile/view_models/profile_screen_viewmodel.dart';
 import 'package:econoris_app/ui/profile/widgets/logout_section.dart';
 import 'package:econoris_app/ui/profile/widgets/overview_section.dart';
+import 'package:econoris_app/ui/profile/widgets/server_section.dart';
 import 'package:econoris_app/ui/profile/widgets/status_section.dart';
 import 'package:econoris_app/ui/profile/widgets/theme_section.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -54,6 +56,12 @@ class ProfileScreen extends ConsumerWidget {
                     isEmailVerified: viewModel.isUserEmailVerified,
                     createdAt: viewModel.getUserCreatedAt,
                   ),
+
+                  /// Servers in use
+                  if (!kIsWeb) ...[
+                    const SizedBox(height: 12),
+                    const ServerSection(),
+                  ],
 
                   const SizedBox(height: 16),
 
@@ -113,6 +121,12 @@ class ProfileScreen extends ConsumerWidget {
                       textAlign: TextAlign.center,
                     ),
                   ),
+
+                  /* Kept without the profile: the profile may fail because the servers are wrong */
+                  if (!kIsWeb) ...[
+                    const SizedBox(height: 16),
+                    const ServerSection(),
+                  ],
 
                   const SizedBox(height: 16),
 
