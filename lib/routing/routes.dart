@@ -9,6 +9,9 @@ class AppRoutes {
   static const String login = '/login';
   static const String codeEntry = '/code_entry';
 
+  /* Servers chosen by the user, instead of the default ones */
+  static const String servers = '/servers';
+
   /* Profile */
   static const String profile = '/profile';
 

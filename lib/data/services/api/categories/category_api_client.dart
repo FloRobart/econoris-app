@@ -13,7 +13,8 @@ class CategoryApiClient {
 
   final ApiClient apiClient;
 
-  static final String _baseUrl = '${AppConfig.dataUrl}/categories';
+  /* Read at each request: the user can choose another server while the application runs */
+  static String get _baseUrl => '${AppConfig.dataUrl}/categories';
 
   /// Gets the tree of the categories: the main categories, each with its sub-categories.
   /// The categories are the same for every user.

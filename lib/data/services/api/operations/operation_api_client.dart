@@ -15,7 +15,8 @@ class OperationApiClient {
 
   final ApiClient apiClient;
 
-  static final String _baseUrl = '${AppConfig.dataUrl}/operations';
+  /* Read at each request: the user can choose another server while the application runs */
+  static String get _baseUrl => '${AppConfig.dataUrl}/operations';
 
   /// Get the operations of the current user whose levy day is in the period.
   /// Both bounds are optional and included, as days "yyyy-MM-dd": without them, every operation is returned.

@@ -5,6 +5,7 @@ import 'package:econoris_app/ui/auth/login/widgets/login_screen.dart';
 import 'package:econoris_app/ui/home/widgets/home_screen.dart';
 import 'package:econoris_app/ui/operations/widgets/operation_screen.dart';
 import 'package:econoris_app/ui/profile/widgets/profile_screen.dart';
+import 'package:econoris_app/ui/servers/widgets/server_settings_screen.dart';
 import 'package:econoris_app/ui/subscriptions/widgets/subscription_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,8 +31,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           state.matchedLocation == AppRoutes.login ||
           state.matchedLocation == AppRoutes.codeEntry;
 
+      final isServersRoute = state.matchedLocation == AppRoutes.servers;
+
+      // Servers chosen on the web by whoever deploys the application, with the .env file
+      if (isServersRoute && kIsWeb) {
+        return AppRoutes.home;
+      }
+
       // Statut inconnu → on attend de savoir si l'utilisateur est connecté ou pas
       if (isUnknown) {
+        return null;
+      }
+
+      // Servers → reachable logged in or not: they are chosen before logging in
+      if (isServersRoute) {
         return null;
       }
 
@@ -54,6 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.codeEntry,
         builder: (_, _) => const CodeEntryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.servers,
+        builder: (_, _) => const ServerSettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.profile,

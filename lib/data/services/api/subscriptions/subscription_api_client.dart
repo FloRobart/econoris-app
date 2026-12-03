@@ -15,7 +15,8 @@ class SubscriptionApiClient {
 
   final ApiClient apiClient;
 
-  static final String _baseUrl = '${AppConfig.dataUrl}/subscriptions';
+  /* Read at each request: the user can choose another server while the application runs */
+  static String get _baseUrl => '${AppConfig.dataUrl}/subscriptions';
 
   /// Get the list of subscriptions for the current user.
   /// The server is expected to return a list of subscriptions if the JWT is valid.

@@ -4,12 +4,13 @@ import 'package:dio/dio.dart';
 import 'package:econoris_app/data/services/auth/auth_manager.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:econoris_app/config/app_config.dart';
 import 'package:econoris_app/data/services/interceptors/auth_interceptor.dart';
 
 /// Fournit une instance asynchrone d'[Dio] configurée avec les interceptors nécessaires.
 final dioProvider = Provider<Dio>((ref) {
-  final dio = Dio(BaseOptions(baseUrl: AppConfig.dataUrl));
+  /* No base URL: every API client gives the full address, read at each request, because the
+     user can choose other servers while the application runs (see AppConfig.useServerUrls) */
+  final dio = Dio();
   dio.interceptors.add(
     AuthInterceptor(authNotifier: ref.read(authNotifierProvider.notifier)),
   );
