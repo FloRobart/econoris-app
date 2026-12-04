@@ -1,4 +1,5 @@
 import 'package:econoris_app/ui/core/themes/theme.dart';
+import 'package:econoris_app/ui/core/ui/operations/widgets/collapsible_operations_section.dart';
 import 'package:econoris_app/ui/core/ui/operations/widgets/load_older_operations_button.dart';
 import 'package:econoris_app/ui/core/ui/operations/widgets/operation_management_index.dart';
 import 'package:econoris_app/ui/core/ui/operations/widgets/operation_monthly_stats.dart';
@@ -17,7 +18,6 @@ class OperationBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final AsyncValue<LoadedOperations> asyncOperations = ref.watch(
       operationViewModelProvider,
     );
@@ -55,108 +55,76 @@ class OperationBody extends ConsumerWidget {
 
         const SizedBox(height: 32),
 
-        /// Affiche un titre pour les opérations à venir
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.hourglass_empty_outlined,
-                  color: AppTheme.infoColor,
-                  size: (theme.textTheme.titleLarge?.fontSize ?? 22) + 2,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Opérations à venir',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+        /// Opérations à venir, repliées par défaut
+        CollapsibleOperationsSection(
+          title: 'Opérations à venir',
+          icon: Icons.hourglass_empty_outlined,
+          iconColor: AppTheme.infoColor,
+          initiallyExpanded: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: asyncOperations.when(
+                  data: (loadedOperations) {
+                    OperationBodyViewmodel operationViewmodel =
+                        OperationBodyViewmodel(loadedOperations.operations);
+                    return OperationsList(
+                      operations: operationViewmodel.upComingOperations,
+                      operationAction: operationAction,
+                    );
+                  },
+                  error: (error, stackTrace) => const Center(
+                    child: Text(
+                      'Error de chargement des opérations, Rechargez la page',
+                    ),
                   ),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                 ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 22),
-
-        /// Affiche une liste d'opérations à venir
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: asyncOperations.when(
-            data: (loadedOperations) {
-              OperationBodyViewmodel operationViewmodel =
-                  OperationBodyViewmodel(loadedOperations.operations);
-              return OperationsList(
-                operations: operationViewmodel.upComingOperations,
-                operationAction: operationAction,
-              );
-            },
-            error: (error, stackTrace) => const Center(
-              child: Text(
-                'Error de chargement des opérations, Rechargez la page',
               ),
-            ),
-            loading: () => const Center(child: CircularProgressIndicator()),
+            ],
           ),
         ),
 
-        const SizedBox(height: 32),
+        const SizedBox(height: 24),
 
-        /// Affiche un titre pour les opérations récentes
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.history_rounded,
-                  color: AppTheme.successColor,
-                  size: (theme.textTheme.titleLarge?.fontSize ?? 22) + 2,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Opérations récentes',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w800,
+        /// Opérations récentes, dépliées par défaut
+        CollapsibleOperationsSection(
+          title: 'Opérations récentes',
+          icon: Icons.history_rounded,
+          iconColor: AppTheme.successColor,
+          initiallyExpanded: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: asyncOperations.when(
+                  data: (loadedOperations) {
+                    OperationBodyViewmodel operationViewmodel =
+                        OperationBodyViewmodel(loadedOperations.operations);
+                    return OperationsList(
+                      operations: operationViewmodel.pastOperations,
+                      operationAction: operationAction,
+                    );
+                  },
+                  error: (error, stackTrace) => const Center(
+                    child: Text(
+                      'Error de chargement des opérations, Rechargez la page',
+                    ),
                   ),
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
                 ),
-              ],
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 22),
-
-        /// Affiche une liste d'opérations récentes
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: asyncOperations.when(
-            data: (loadedOperations) {
-              OperationBodyViewmodel operationViewmodel =
-                  OperationBodyViewmodel(loadedOperations.operations);
-              return OperationsList(
-                operations: operationViewmodel.pastOperations,
-                operationAction: operationAction,
-              );
-            },
-            error: (error, stackTrace) => const Center(
-              child: Text(
-                'Error de chargement des opérations, Rechargez la page',
               ),
-            ),
-            loading: () => const Center(child: CircularProgressIndicator()),
+
+              /* Only the most recent months are loaded at start: the older ones on demand */
+              const LoadOlderOperationsButton(),
+            ],
           ),
         ),
-
-        /* Only the most recent months are loaded at start: the older ones on demand */
-        const LoadOlderOperationsButton(),
 
         const SizedBox(height: 96),
       ],
