@@ -1,8 +1,7 @@
-import 'package:econoris_app/domain/models/operations/operation.dart';
+import 'package:econoris_app/ui/analysis/view_models/analyse_once_loaded.dart';
 import 'package:econoris_app/ui/analysis/view_models/category_analysis.dart';
 import 'package:econoris_app/ui/core/ui/categories/view_models/category_viewmodel.dart';
 import 'package:econoris_app/ui/core/ui/operations/view_models/financial_month_search_window.dart';
-import 'package:econoris_app/ui/operations/view_models/loaded_operations.dart';
 import 'package:econoris_app/ui/operations/view_models/month_change_card_viewmodel.dart';
 import 'package:econoris_app/ui/operations/view_models/operation_viewmodel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,79 +29,21 @@ final categoryAnalysisProvider = Provider<AsyncValue<CategoryAnalysis>>((ref) {
     monthChangeCardViewModelProvider.select((state) => state.monthOffset),
   );
   final cashFlow = ref.watch(analysisCashFlowProvider);
-  final asyncOperations = _comparedMonthsOperationsOf(
-    ref.watch(operationViewModelProvider),
-    monthOffset,
-  );
 
-  /* Without the categories, every operation would be shown under an unknown category */
-  final asyncCategoryCatalog = ref.watch(categoryViewModelProvider);
-
-  return switch ((asyncOperations, asyncCategoryCatalog)) {
-    (AsyncError(:final error, :final stackTrace), _) => AsyncError(
-      error,
-      stackTrace,
-    ),
-    (_, AsyncError(:final error, :final stackTrace)) => AsyncError(
-      error,
-      stackTrace,
-    ),
-    (
-      AsyncData(value: final operations),
-      AsyncData(value: final categoryCatalog),
-    ) =>
-      AsyncData(
-        CategoryAnalysis.fromOperations(
-          operations: operations,
-          monthOffset: monthOffset,
-          cashFlow: cashFlow,
-          categoryCatalog: categoryCatalog,
-        ),
-      ),
-    _ => const AsyncLoading(),
-  };
-});
-
-/// The loaded operations, once every operation that the shown month and the month before it need is loaded.
-AsyncValue<List<Operation>> _comparedMonthsOperationsOf(
-  AsyncValue<LoadedOperations> asyncLoadedOperations,
-  int monthOffset,
-) {
   /* The month before the shown one starts earlier: once it is loaded, the shown month is loaded too */
-  final previousMonthWindowStart = FinancialMonthSearchWindow(
-    monthOffset - 1,
-  ).start;
+  final previousMonthWindowStart = FinancialMonthSearchWindow(monthOffset - 1)
+      .start;
 
-  return switch (asyncLoadedOperations) {
-    AsyncData(value: final loadedOperations) => _operationsOnceLoadedSince(
-      previousMonthWindowStart,
-      loadedOperations,
+  return analyseOnceLoaded(
+    asyncLoadedOperations: ref.watch(operationViewModelProvider),
+    asyncCategoryCatalog: ref.watch(categoryViewModelProvider),
+    areNeededOperationsLoaded: (loadedOperations) =>
+        loadedOperations.isLoadedSince(previousMonthWindowStart),
+    analyse: (operations, categoryCatalog) => CategoryAnalysis.fromOperations(
+      operations: operations,
+      monthOffset: monthOffset,
+      cashFlow: cashFlow,
+      categoryCatalog: categoryCatalog,
     ),
-    AsyncError(:final error, :final stackTrace) => AsyncError(
-      error,
-      stackTrace,
-    ),
-    _ => const AsyncLoading(),
-  };
-}
-
-/// The operations, once every operation from [date] is loaded. A failed loading of the older operations
-/// is an error, so that the screen tells it and lets the user try again.
-AsyncValue<List<Operation>> _operationsOnceLoadedSince(
-  DateTime date,
-  LoadedOperations loadedOperations,
-) {
-  if (loadedOperations.isLoadedSince(date)) {
-    return AsyncData(loadedOperations.operations);
-  }
-
-  if (loadedOperations.olderOperationsLoading ==
-      OlderOperationsLoading.failed) {
-    return AsyncError(
-      Exception('The older operations could not be loaded'),
-      StackTrace.current,
-    );
-  }
-
-  return const AsyncLoading();
-}
+  );
+});

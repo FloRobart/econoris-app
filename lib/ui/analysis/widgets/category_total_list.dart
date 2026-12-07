@@ -1,4 +1,5 @@
 import 'package:econoris_app/ui/analysis/view_models/category_analysis.dart';
+import 'package:econoris_app/ui/analysis/widgets/analysis_details_sheet.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_chart_palette.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_details_sheet.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_total_tile.dart';
@@ -17,13 +18,9 @@ class CategoryTotalList extends StatelessWidget {
     BuildContext context,
     CategoryTotal categoryTotal,
   ) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) =>
-          CategoryDetailsSheet(categoryId: categoryTotal.category?.id),
+    return showAnalysisDetailsSheet(
+      context,
+      CategoryDetailsSheet(categoryId: categoryTotal.category?.id),
     );
   }
 

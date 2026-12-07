@@ -1,8 +1,10 @@
 import 'package:econoris_app/ui/analysis/view_models/category_analysis.dart';
+import 'package:econoris_app/ui/analysis/widgets/analysis_tile.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_amount_summary.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_icon_badge.dart';
 import 'package:econoris_app/ui/analysis/widgets/month_comparison_text.dart';
 import 'package:econoris_app/ui/core/ui/categories/category_display.dart';
+import 'package:econoris_app/ui/core/ui/utils/format_amount.dart';
 import 'package:flutter/material.dart';
 
 /// A category of the analysis: its amount, its share of the month and its change since the previous month.
@@ -35,32 +37,20 @@ class CategoryTotalTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              CategoryIconBadge(category: categoryTotal.category, color: color),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: CategoryAmountSummary(
-                  label: categoryTotal.category?.label ?? unknownCategoryLabel,
-                  amount: categoryTotal.amount,
-                  share: share,
-                  color: color,
-                  operationsCount: categoryTotal.operations.length,
-                  monthComparison: _buildMonthComparison(),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return AnalysisTile(
+      leading: CategoryIconBadge(
+        category: categoryTotal.category,
+        color: color,
       ),
+      content: CategoryAmountSummary(
+        label: categoryTotal.category?.label ?? unknownCategoryLabel,
+        amountText: formatAmount(categoryTotal.amount),
+        share: share,
+        color: color,
+        operationsCount: categoryTotal.operations.length,
+        monthComparison: _buildMonthComparison(),
+      ),
+      onTap: onTap,
     );
   }
 

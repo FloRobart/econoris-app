@@ -1,5 +1,4 @@
 import 'package:econoris_app/ui/analysis/widgets/category_share_bar.dart';
-import 'package:econoris_app/ui/core/ui/utils/format_amount.dart';
 import 'package:econoris_app/ui/core/ui/utils/format_operations_count.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +8,7 @@ class CategoryAmountSummary extends StatelessWidget {
   const CategoryAmountSummary({
     super.key,
     required this.label,
-    required this.amount,
+    required this.amountText,
     required this.share,
     required this.color,
     required this.operationsCount,
@@ -17,7 +16,9 @@ class CategoryAmountSummary extends StatelessWidget {
   });
 
   final String label;
-  final double amount;
+
+  /// The amount, written out.
+  final String amountText;
 
   /// Share of the total that the amount takes, between 0 and 1.
   final double share;
@@ -55,7 +56,7 @@ class CategoryAmountSummary extends StatelessWidget {
 
             /* The amount keeps the color of the text: the color of the category is carried by the bar */
             Text(
-              formatAmount(amount),
+              amountText,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

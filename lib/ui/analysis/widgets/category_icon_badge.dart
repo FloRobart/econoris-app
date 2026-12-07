@@ -1,5 +1,6 @@
 import 'package:econoris_app/domain/models/categories/category.dart';
 import 'package:econoris_app/domain/models/categories/category_catalog.dart';
+import 'package:econoris_app/ui/analysis/widgets/icon_badge.dart';
 import 'package:econoris_app/ui/core/ui/categories/category_display.dart';
 import 'package:econoris_app/ui/core/ui/categories/view_models/category_viewmodel.dart';
 import 'package:flutter/material.dart';
@@ -14,9 +15,6 @@ class CategoryIconBadge extends ConsumerWidget {
     required this.color,
   });
 
-  static const double _discSize = 40;
-  static const double _iconSize = 22;
-
   /// The category, or null for the operations whose category is unknown.
   final Category? category;
 
@@ -29,29 +27,9 @@ class CategoryIconBadge extends ConsumerWidget {
     final categoryCatalog =
         ref.watch(categoryViewModelProvider).value ?? CategoryCatalog.empty();
 
-    return Container(
-      width: _discSize,
-      height: _discSize,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Icon(
-        categoryIconOf(categoryCatalog, category),
-        size: _iconSize,
-        color: _iconColorOn(color),
-      ),
+    return IconBadge(
+      icon: categoryIconOf(categoryCatalog, category),
+      color: color,
     );
-  }
-
-  /// Black or white, whichever stands out the most on [discColor].
-  static Color _iconColorOn(Color discColor) {
-    /* Contrast ratios of the WCAG, from the relative luminance of the colors */
-    final discLuminance = discColor.computeLuminance();
-    final contrastWithWhite = 1.05 / (discLuminance + 0.05);
-    final contrastWithBlack = (discLuminance + 0.05) / 0.05;
-
-    if (contrastWithWhite >= contrastWithBlack) {
-      return Colors.white;
-    }
-
-    return Colors.black;
   }
 }

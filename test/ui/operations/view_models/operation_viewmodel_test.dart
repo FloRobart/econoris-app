@@ -268,4 +268,84 @@ void main() {
       expect(loadedOperations.loadedSince, firstOperations.loadedSince);
     },
   );
+
+  test('loads the whole history at once for the patrimony', () async {
+    final repository = _FakeOperationRepository(
+      oldestOperationDate: DateTime(2024, 3, 12),
+    );
+    final container = startViewModel(repository);
+    final firstOperations = await container.read(
+      operationViewModelProvider.future,
+    );
+
+    await container.read(operationViewModelProvider.notifier).loadWholeHistory();
+
+    expect(repository.requestedPeriods, hasLength(2));
+    expect(repository.requestedPeriods.last, (
+      startDate: LoadedOperations.pageStartDateHolding(
+        DateTime(2024, 3, 12),
+        latestPageStartDate: firstOperations.loadedSince,
+      ),
+      endDate: firstOperations.previousPageEndDate,
+    ));
+    expect(
+      container.read(operationViewModelProvider).value!.isWholeHistoryLoaded,
+      isTrue,
+    );
+  });
+
+  test('waits for the first operations before loading the whole history', () async {
+    final repository = _FakeOperationRepository(
+      oldestOperationDate: DateTime(2024, 3, 12),
+    );
+    final container = startViewModel(repository);
+
+    await container.read(operationViewModelProvider.notifier).loadWholeHistory();
+
+    expect(
+      container.read(operationViewModelProvider).value!.isWholeHistoryLoaded,
+      isTrue,
+    );
+  });
+
+  test('loads the whole history once the loading in progress is over', () async {
+    final repository = _FakeOperationRepository(
+      oldestOperationDate: DateTime(2024, 3, 12),
+    );
+    final container = startViewModel(repository);
+    await container.read(operationViewModelProvider.future);
+    final operationViewModel = container.read(
+      operationViewModelProvider.notifier,
+    );
+
+    repository.pendingOlderPages = Completer<List<Operation>>();
+    final olderPageLoading = operationViewModel.loadOlderOperations();
+    await operationViewModel.loadWholeHistory();
+    repository.pendingOlderPages!.complete([]);
+    await olderPageLoading;
+
+    expect(
+      container.read(operationViewModelProvider).value!.isWholeHistoryLoaded,
+      isTrue,
+    );
+  });
+
+  test('loads the whole history again after a refresh, once it is needed', () async {
+    final repository = _FakeOperationRepository(
+      oldestOperationDate: DateTime(2024, 3, 12),
+    );
+    final container = startViewModel(repository);
+    await container.read(operationViewModelProvider.future);
+    final operationViewModel = container.read(
+      operationViewModelProvider.notifier,
+    );
+
+    await operationViewModel.loadWholeHistory();
+    await operationViewModel.refresh();
+
+    expect(
+      container.read(operationViewModelProvider).value!.isWholeHistoryLoaded,
+      isTrue,
+    );
+  });
 }

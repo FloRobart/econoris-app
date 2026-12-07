@@ -43,13 +43,23 @@ class Constantes {
   static const int minimumFinancialMonthDays = 22;
   static const int maximumFinancialMonthDays = 38;
 
+  /* Codes of the categories of the money that the user keeps rather than spends: the analysis of the patrimony
+     rebuilds it from the operations of these categories and of their sub-categories */
+  static const String savingsCategoryCode = 'savings';
+  static const String investmentCategoryCode = 'investment';
+  static const String loansToRelativesCategoryCode =
+      'transfers_loans_to_relatives';
+
+  /* Code of the category of the dividends and the interests: the income that the patrimony brings */
+  static const String investmentIncomeCategoryCode = 'income_investment';
+
   /* Codes of the categories of the money that is moved between accounts, neither spent nor earned:
      the analysis by category leaves out the operations of these categories and of their sub-categories */
   static const Set<String> movedMoneyCategoryCodes = {
-    'savings',
-    'investment',
+    savingsCategoryCode,
+    investmentCategoryCode,
     'transfers_internal',
-    'transfers_loans_to_relatives',
+    loansToRelativesCategoryCode,
   };
 
   /* Codes of the categories of the money that is moved but not spent: the money management index

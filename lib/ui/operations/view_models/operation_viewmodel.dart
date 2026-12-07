@@ -18,9 +18,12 @@ final operationViewModelProvider =
 /// ViewModel pour l'ecran d'accueil.
 ///
 /// The operations are loaded by pages (see [LoadedOperations]): the most recent ones at start,
-/// the older ones when the user asks for them or goes back to an older month.
+/// the older ones when the user asks for them, goes back to an older month or looks at the patrimony.
 class OperationViewModel extends AsyncNotifier<LoadedOperations> {
   late final OperationUseCase _useCase;
+
+  /* Once a screen needs every operation of the user, every later loading goes back to the oldest one */
+  bool _isWholeHistoryNeeded = false;
 
   @override
   Future<LoadedOperations> build() async {
@@ -49,7 +52,7 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
     state = reloadedOperations;
 
     /* The month shown may have changed during the loading, and need older operations */
-    await _loadOperationsSince(_firstDayNeededByShownMonth());
+    await _loadOperationsSince(_firstDayNeeded());
   }
 
   /// Loads the page of operations just before the loaded ones.
@@ -58,6 +61,21 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
     if (loadedOperations == null) return;
 
     await _loadOperationsSince(loadedOperations.previousPageEndDate);
+  }
+
+  /// Loads every operation of the user, back to the oldest one: the patrimony is rebuilt from the whole history.
+  /// The operations are loaded back to the oldest one after a refresh too.
+  Future<void> loadWholeHistory() async {
+    _isWholeHistoryNeeded = true;
+
+    try {
+      await future;
+    } catch (_) {
+      /* The first operations could not be loaded: the screens show it, and a refresh loads them again */
+      return;
+    }
+
+    await _loadOperationsSince(_firstDayNeeded());
   }
 
   /// Cree une operation cote serveur puis met a jour l'etat local.
@@ -173,7 +191,18 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
 
     /* The month shown may have changed during the loading, and need even older operations */
     if (!ref.mounted) return;
-    await _loadOperationsSince(_firstDayNeededByShownMonth());
+    await _loadOperationsSince(_firstDayNeeded());
+  }
+
+  /// First day whose operations the screens need: the day of the oldest operation once the whole history
+  /// is needed, else the first day that the month shown needs.
+  DateTime _firstDayNeeded() {
+    final oldestOperationDate = _loadedOperations?.oldestOperationDate;
+    if (_isWholeHistoryNeeded && oldestOperationDate != null) {
+      return oldestOperationDate;
+    }
+
+    return _firstDayNeededByShownMonth();
   }
 
   /// First day whose operations the month shown needs.

@@ -1,17 +1,15 @@
 import 'package:econoris_app/ui/analysis/view_models/category_analysis.dart';
 import 'package:econoris_app/ui/analysis/view_models/category_analysis_viewmodel.dart';
+import 'package:econoris_app/ui/analysis/widgets/analysis_details_sheet.dart';
 import 'package:econoris_app/ui/analysis/widgets/analysis_message.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_amount_summary.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_chart_palette.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_icon_badge.dart';
 import 'package:econoris_app/ui/analysis/widgets/month_comparison_text.dart';
 import 'package:econoris_app/ui/core/ui/categories/category_display.dart';
-import 'package:econoris_app/ui/core/ui/operations/widgets/operations_list.dart';
 import 'package:econoris_app/ui/core/ui/utils/format_amount.dart';
 import 'package:econoris_app/ui/core/ui/utils/format_percent.dart';
-import 'package:econoris_app/ui/core/ui/widgets/loading_widget.dart';
 import 'package:econoris_app/ui/operations/view_models/operation_action.dart';
-import 'package:econoris_app/ui/operations/view_models/operation_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 const String _withoutSubCategoryLabel = 'Sans sous-catégorie';
 
 /// Sheet of the details of a category of the analysis: its sub-categories and its operations of the month.
-/// It follows the analysis, so that an operation edited or deleted from the sheet updates it at once.
 class CategoryDetailsSheet extends ConsumerWidget {
   const CategoryDetailsSheet({super.key, required this.categoryId});
 
@@ -28,41 +25,13 @@ class CategoryDetailsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncAnalysis = ref.watch(categoryAnalysisProvider);
-    final operationViewModel = ref.read(operationViewModelProvider.notifier);
-
-    /* The sheet stays open under the operation shown, edited or deleted: it keeps the context of the actions */
-    final operationAction = OperationAction(
-      operationViewModel.deleteOperation,
-      operationViewModel.editOperation,
-      context,
-    );
-
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.75,
-      minChildSize: 0.4,
-      maxChildSize: 1,
-      builder: (context, scrollController) {
-        return ListView(
-          controller: scrollController,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-          children: [
-            asyncAnalysis.when(
-              data: (analysis) => _CategoryDetails(
-                analysis: analysis,
-                categoryId: categoryId,
-                operationAction: operationAction,
-              ),
-              loading: () => const LoadingWidget(),
-              error: (_, _) => const AnalysisMessage(
-                icon: Icons.cloud_off_outlined,
-                message: 'L\'analyse n\'a pas pu être chargée.',
-              ),
-            ),
-          ],
-        );
-      },
+    return AnalysisDetailsSheet(
+      asyncAnalysis: ref.watch(categoryAnalysisProvider),
+      detailsBuilder: (analysis, operationAction) => _CategoryDetails(
+        analysis: analysis,
+        categoryId: categoryId,
+        operationAction: operationAction,
+      ),
     );
   }
 }
@@ -109,13 +78,13 @@ class _CategoryDetails extends StatelessWidget {
 
         if (categoryTotal.hasSubCategories) ...[
           const SizedBox(height: 24),
-          const _SectionTitle(title: 'Sous-catégories'),
+          const AnalysisDetailsSectionTitle('Sous-catégories'),
           for (final subCategoryAmount in categoryTotal.subCategoryAmounts)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: CategoryAmountSummary(
                 label: _subCategoryLabelOf(subCategoryAmount, categoryTotal),
-                amount: subCategoryAmount.amount,
+                amountText: formatAmount(subCategoryAmount.amount),
                 share: categoryTotal.shareOf(subCategoryAmount.amount),
                 color: color,
                 operationsCount: subCategoryAmount.operationsCount,
@@ -125,11 +94,8 @@ class _CategoryDetails extends StatelessWidget {
 
         const SizedBox(height: 24),
 
-        const _SectionTitle(title: 'Opérations du mois'),
-
-        const SizedBox(height: 8),
-
-        OperationsList(
+        AnalysisDetailsOperations(
+          title: 'Opérations du mois',
           operations: categoryTotal.operations,
           operationAction: operationAction,
         ),
@@ -167,55 +133,28 @@ class _CategoryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final mutedTextStyle = theme.textTheme.bodyMedium?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
     final share = formatShare(analysis.shareOf(categoryTotal.amount));
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CategoryIconBadge(category: categoryTotal.category, color: color),
-
-        const SizedBox(width: 12),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                categoryTotal.category?.label ?? unknownCategoryLabel,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(height: 4),
-
-              Text(
-                '${formatAmount(categoryTotal.amount)} · $share ${_ofTheFlow(analysis.cashFlow)}',
-                style: mutedTextStyle,
-              ),
-
-              if (categoryTotal.previousMonthAmount != 0) ...[
-                const SizedBox(height: 2),
-                Text(
-                  'Mois précédent : ${formatAmount(categoryTotal.previousMonthAmount)}',
-                  style: mutedTextStyle,
-                ),
-              ],
-
-              if (analysis.canCompareWithPreviousMonth) ...[
-                const SizedBox(height: 4),
-                MonthComparisonText(
-                  change: categoryTotal.changeFromPreviousMonth,
-                  cashFlow: analysis.cashFlow,
-                ),
-              ],
-            ],
-          ),
+    return AnalysisDetailsHeader(
+      badge: CategoryIconBadge(category: categoryTotal.category, color: color),
+      title: categoryTotal.category?.label ?? unknownCategoryLabel,
+      details: [
+        AnalysisDetailsLine(
+          '${formatAmount(categoryTotal.amount)} · $share ${_ofTheFlow(analysis.cashFlow)}',
         ),
+
+        if (categoryTotal.previousMonthAmount != 0)
+          AnalysisDetailsLine(
+            'Mois précédent : ${formatAmount(categoryTotal.previousMonthAmount)}',
+          ),
+
+        if (analysis.canCompareWithPreviousMonth) ...[
+          const SizedBox(height: 2),
+          MonthComparisonText(
+            change: categoryTotal.changeFromPreviousMonth,
+            cashFlow: analysis.cashFlow,
+          ),
+        ],
       ],
     );
   }
@@ -226,22 +165,5 @@ class _CategoryHeader extends StatelessWidget {
       CashFlow.expenses => 'des dépenses',
       CashFlow.incomes => 'des revenus',
     };
-  }
-}
-
-/// Title of a section of the sheet.
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      title,
-      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-    );
   }
 }

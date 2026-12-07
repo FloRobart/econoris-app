@@ -1,5 +1,7 @@
 import 'package:econoris_app/ui/analysis/view_models/category_analysis.dart';
+import 'package:econoris_app/ui/analysis/widgets/analysis_card_title.dart';
 import 'package:econoris_app/ui/analysis/widgets/analysis_message.dart';
+import 'package:econoris_app/ui/analysis/widgets/analysis_notice.dart';
 import 'package:econoris_app/ui/analysis/widgets/category_donut_chart.dart';
 import 'package:econoris_app/ui/analysis/widgets/month_comparison_text.dart';
 import 'package:econoris_app/ui/core/ui/utils/format_amount.dart';
@@ -23,7 +25,10 @@ class CategoryBreakdownCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _CardTitle(cashFlow: analysis.cashFlow),
+              AnalysisCardTitle(
+                title: _titleOf(analysis.cashFlow),
+                icon: Icons.pie_chart_outline,
+              ),
 
               const SizedBox(height: 4),
 
@@ -59,50 +64,18 @@ class CategoryBreakdownCard extends StatelessWidget {
     );
   }
 
-  static String _emptyMonthMessageOf(CashFlow cashFlow) {
-    return switch (cashFlow) {
-      CashFlow.expenses => 'Aucune dépense ce mois-ci',
-      CashFlow.incomes => 'Aucun revenu ce mois-ci',
-    };
-  }
-}
-
-/// Title of the card, which names the flow analysed.
-class _CardTitle extends StatelessWidget {
-  const _CardTitle({required this.cashFlow});
-
-  final CashFlow cashFlow;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      children: [
-        Icon(
-          Icons.pie_chart_outline,
-          size: 20,
-          color: theme.colorScheme.primary,
-        ),
-
-        const SizedBox(width: 8),
-
-        Expanded(
-          child: Text(
-            _titleOf(cashFlow),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
+  /// Title of the card, which names the flow analysed.
   static String _titleOf(CashFlow cashFlow) {
     return switch (cashFlow) {
       CashFlow.expenses => 'Dépenses par catégorie',
       CashFlow.incomes => 'Revenus par catégorie',
+    };
+  }
+
+  static String _emptyMonthMessageOf(CashFlow cashFlow) {
+    return switch (cashFlow) {
+      CashFlow.expenses => 'Aucune dépense ce mois-ci',
+      CashFlow.incomes => 'Aucun revenu ce mois-ci',
     };
   }
 }
@@ -116,9 +89,8 @@ class _PeriodText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final boldTextStyle = Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold);
+    final boldTextStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontWeight: FontWeight.bold);
 
     return Text.rich(
       TextSpan(
@@ -189,33 +161,16 @@ class _LeftOutNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final mutedColor = theme.colorScheme.onSurfaceVariant;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(Icons.info_outline, size: 18, color: mutedColor),
-
-        const SizedBox(width: 8),
-
-        Expanded(
-          child: Text(
-            '${_leftOutCategoriesOf(analysis.cashFlow)} : ${formatAmount(analysis.leftOutAmount)}',
-            style: theme.textTheme.bodySmall?.copyWith(color: mutedColor),
-          ),
-        ),
-      ],
+    return AnalysisNotice(
+      '${_leftOutCategoriesOf(analysis.cashFlow)} : ${formatAmount(analysis.leftOutAmount)}',
     );
   }
 
   /// The categories left out, as the money management index leaves them out of the expenses.
   static String _leftOutCategoriesOf(CashFlow cashFlow) {
     return switch (cashFlow) {
-      CashFlow.expenses =>
-        'Hors épargne, investissements, virements internes, prêts à des proches et corrections de revenus',
-      CashFlow.incomes =>
-        'Hors épargne, investissements, virements internes et prêts à des proches',
+      CashFlow.expenses => 'Hors épargne, investissements, virements internes, prêts à des proches et corrections de revenus',
+      CashFlow.incomes => 'Hors épargne, investissements, virements internes et prêts à des proches',
     };
   }
 }

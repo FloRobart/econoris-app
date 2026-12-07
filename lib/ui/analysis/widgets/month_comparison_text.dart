@@ -1,11 +1,7 @@
 import 'package:econoris_app/ui/analysis/view_models/category_analysis.dart';
+import 'package:econoris_app/ui/analysis/widgets/good_news_color.dart';
 import 'package:econoris_app/ui/core/ui/utils/format_percent.dart';
 import 'package:flutter/material.dart';
-
-/* Colors of a change that is good news, written as a text: darker than the success color of the theme,
-   so that they keep a 4.5:1 contrast with the cards of their theme */
-const Color _lightThemeGoodNewsColor = Color(0xFF006C10);
-const Color _darkThemeGoodNewsColor = Color(0xFF53C556);
 
 /// How a change since the previous month is shown.
 typedef _ChangeLook = ({IconData icon, String text, Color color});
@@ -81,7 +77,7 @@ class MonthComparisonText extends StatelessWidget {
           : Icons.arrow_downward_rounded,
       text: _textOf(changeRatio),
       color: _isGoodNews(isIncrease)
-          ? _goodNewsColorOf(theme)
+          ? goodNewsColorOf(theme)
           : theme.colorScheme.error,
     );
   }
@@ -101,13 +97,6 @@ class MonthComparisonText extends StatelessWidget {
     return switch (cashFlow) {
       CashFlow.expenses => !isIncrease,
       CashFlow.incomes => isIncrease,
-    };
-  }
-
-  static Color _goodNewsColorOf(ThemeData theme) {
-    return switch (theme.brightness) {
-      Brightness.dark => _darkThemeGoodNewsColor,
-      Brightness.light => _lightThemeGoodNewsColor,
     };
   }
 }

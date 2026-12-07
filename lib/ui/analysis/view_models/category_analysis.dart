@@ -2,6 +2,7 @@ import 'package:econoris_app/config/constantes.dart';
 import 'package:econoris_app/domain/models/categories/category.dart';
 import 'package:econoris_app/domain/models/categories/category_catalog.dart';
 import 'package:econoris_app/domain/models/operations/operation.dart';
+import 'package:econoris_app/ui/analysis/view_models/operation_totals.dart';
 import 'package:econoris_app/ui/core/ui/operations/view_models/operation_stats_viewmodel.dart';
 import 'package:econoris_app/ui/core/ui/utils/operation_sort.dart';
 
@@ -146,7 +147,7 @@ class CategoryAnalysis {
       endDate: shownMonth.endDate,
       total: shownMonthOperations.analysedTotal,
       previousMonthTotal: previousMonthOperations.analysedTotal,
-      leftOutAmount: _sumOf(shownMonthOperations.leftOut),
+      leftOutAmount: sumOfAmounts(shownMonthOperations.leftOut),
       categoryTotals: _buildCategoryTotals(
         shownMonthOperations,
         previousMonthOperations,
@@ -218,8 +219,8 @@ class CategoryAnalysis {
         .map(
           (operationsOfCategory) => CategoryTotal(
             category: categoryCatalog.findById(operationsOfCategory.key),
-            amount: _sumOf(operationsOfCategory.value),
-            previousMonthAmount: _sumOf(
+            amount: sumOfAmounts(operationsOfCategory.value),
+            previousMonthAmount: sumOfAmounts(
               previousMonthOperations.analysedOf(operationsOfCategory.key),
             ),
             operations: [...operationsOfCategory.value]..sort(operationSort),
@@ -241,7 +242,7 @@ class CategoryAnalysis {
     List<Operation> operations,
     CategoryCatalog categoryCatalog,
   ) {
-    final operationsByCategoryId = _groupBy(
+    final operationsByCategoryId = groupOperationsBy(
       operations,
       (operation) => categoryCatalog.findById(operation.categoryId)?.id,
     );
@@ -250,7 +251,7 @@ class CategoryAnalysis {
         .map(
           (operationsOfCategory) => CategoryAmount(
             category: categoryCatalog.findById(operationsOfCategory.key),
-            amount: _sumOf(operationsOfCategory.value),
+            amount: sumOfAmounts(operationsOfCategory.value),
             operationsCount: operationsOfCategory.value.length,
           ),
         )
@@ -288,9 +289,10 @@ class _MonthOperations {
     );
 
     return _MonthOperations(
-      analysedByCategoryId: _groupBy(
+      analysedByCategoryId: groupOperationsBy(
         monthOperations.where((operation) => !isLeftOut(operation)),
-        (operation) => cashFlow.analysedCategoryOf(operation, categoryCatalog)?.id,
+        (operation) =>
+            cashFlow.analysedCategoryOf(operation, categoryCatalog)?.id,
       ),
       leftOut: monthOperations.where(isLeftOut).toList(),
     );
@@ -310,7 +312,8 @@ class _MonthOperations {
   double get analysedTotal {
     return analysedByCategoryId.values.fold<double>(
       0,
-      (total, operationsOfCategory) => total + _sumOf(operationsOfCategory),
+      (total, operationsOfCategory) =>
+          total + sumOfAmounts(operationsOfCategory),
     );
   }
 
@@ -324,28 +327,6 @@ class _MonthOperations {
 /*=========*/
 /* HELPERS */
 /*=========*/
-/// Sum of the amounts of the operations.
-double _sumOf(Iterable<Operation> operations) {
-  return operations.fold<double>(
-    0,
-    (total, operation) => total + operation.amount,
-  );
-}
-
-/// Gathers the operations that share the same key, in the order of the operations.
-Map<KeyT, List<Operation>> _groupBy<KeyT>(
-  Iterable<Operation> operations,
-  KeyT Function(Operation operation) keyOf,
-) {
-  final operationsByKey = <KeyT, List<Operation>>{};
-
-  for (final operation in operations) {
-    operationsByKey.putIfAbsent(keyOf(operation), () => []).add(operation);
-  }
-
-  return operationsByKey;
-}
-
 /// Orders two amounts of a same flow from the largest to the smallest, whatever their sign.
 int _compareLargestFirst(double firstAmount, double secondAmount) {
   return secondAmount.abs().compareTo(firstAmount.abs());
