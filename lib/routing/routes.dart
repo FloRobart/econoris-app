@@ -15,8 +15,8 @@ class AppRoutes {
   /* Profile */
   static const String profile = '/profile';
 
-  /* Operations */
-  static const String operations = '/operations';
+  /* Analysis of the expenses and the incomes by category */
+  static const String analysis = '/analysis';
 
   /* Subscriptions */
   static const String subscriptions = '/subscriptions';

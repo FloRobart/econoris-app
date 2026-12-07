@@ -24,6 +24,13 @@ void main() {
       expect(catalog.findParent(housing), isNull);
     });
 
+    test('finds the main category of a sub-category, and of a main one', () {
+      expect(catalog.findMainCategory(rent.id), housing);
+      expect(catalog.findMainCategory(housing.id), housing);
+      expect(catalog.findMainCategory(999), isNull);
+      expect(catalog.findMainCategory(null), isNull);
+    });
+
     test('knows that a sub-category belongs to the code of its parent', () {
       expect(catalog.belongsToAny(savingsAccounts.id, {'savings'}), isTrue);
       expect(catalog.belongsToAny(savings.id, {'savings'}), isTrue);

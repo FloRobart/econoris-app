@@ -79,9 +79,12 @@ class LoadedOperations {
   bool get hasOlderOperations =>
       oldestOperationDate?.isBefore(loadedSince) ?? false;
 
+  /// Whether every operation of the user is loaded, back to the oldest one.
+  bool get isWholeHistoryLoaded => !hasOlderOperations;
+
   /// Whether every operation of the user from [date] is loaded.
   bool isLoadedSince(DateTime date) {
-    return !hasOlderOperations || !date.isBefore(loadedSince);
+    return isWholeHistoryLoaded || !date.isBefore(loadedSince);
   }
 
   /*=========*/
