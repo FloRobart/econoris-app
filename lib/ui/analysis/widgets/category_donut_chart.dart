@@ -134,7 +134,8 @@ class _CategoryDonutChartState extends State<CategoryDonutChart> {
   String _describe(List<_DonutSlice> slices) {
     final analysis = widget.analysis;
     final sliceDescriptions = slices.map(
-      (slice) => '${slice.label} ${formatShare(analysis.shareOf(slice.amount))}',
+      (slice) =>
+          '${slice.label} ${formatShare(analysis.shareOf(slice.amount))}',
     );
 
     return '${_totalTitleOf(analysis.cashFlow)} : ${formatAmount(analysis.total)}. '

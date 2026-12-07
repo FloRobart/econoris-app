@@ -71,21 +71,27 @@ void main() {
     expect(asyncAnalysis.value?.total, -500);
   });
 
-  test('waits for the month before the shown one, which it compares with', () async {
-    final container = await startAnalysis(
-      loadedFromTodayOnly(OlderOperationsLoading.inProgress),
-    );
+  test(
+    'waits for the month before the shown one, which it compares with',
+    () async {
+      final container = await startAnalysis(
+        loadedFromTodayOnly(OlderOperationsLoading.inProgress),
+      );
 
-    expect(container.read(categoryAnalysisProvider).isLoading, isTrue);
-  });
+      expect(container.read(categoryAnalysisProvider).isLoading, isTrue);
+    },
+  );
 
-  test('fails when the month before the shown one could not be loaded', () async {
-    final container = await startAnalysis(
-      loadedFromTodayOnly(OlderOperationsLoading.failed),
-    );
+  test(
+    'fails when the month before the shown one could not be loaded',
+    () async {
+      final container = await startAnalysis(
+        loadedFromTodayOnly(OlderOperationsLoading.failed),
+      );
 
-    expect(container.read(categoryAnalysisProvider).hasError, isTrue);
-  });
+      expect(container.read(categoryAnalysisProvider).hasError, isTrue);
+    },
+  );
 
   test('analyses the incomes once the user switches to them', () async {
     final container = await startAnalysis(

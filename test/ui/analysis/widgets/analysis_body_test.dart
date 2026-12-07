@@ -88,28 +88,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('lists the expenses of the month by category, the largest first', (
-    tester,
-  ) async {
-    await pumpAnalysisBody(tester, monthOperations);
+  testWidgets(
+    'lists the expenses of the month by category, the largest first',
+    (tester) async {
+      await pumpAnalysisBody(tester, monthOperations);
 
-    expect(find.text('Dépenses par catégorie'), findsOneWidget);
-    expect(find.text('-610.00 €'), findsOneWidget);
-    expect(find.text('-550.00 €'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('Logement')).dy,
-      lessThan(tester.getTopLeft(find.text('Transports')).dy),
-    );
+      expect(find.text('Dépenses par catégorie'), findsOneWidget);
+      expect(find.text('-610.00 €'), findsOneWidget);
+      expect(find.text('-550.00 €'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Logement')).dy,
+        lessThan(tester.getTopLeft(find.text('Transports')).dy),
+      );
 
-    /* The savings are left out, and the card says how much */
-    expect(find.text('Épargne'), findsNothing);
-    expect(find.textContaining('Hors épargne'), findsOneWidget);
-    expect(find.textContaining('-300.00 €'), findsOneWidget);
-  });
+      /* The savings are left out, and the card says how much */
+      expect(find.text('Épargne'), findsNothing);
+      expect(find.textContaining('Hors épargne'), findsOneWidget);
+      expect(find.textContaining('-300.00 €'), findsOneWidget);
+    },
+  );
 
-  testWidgets('compares each category with the previous month', (
-    tester,
-  ) async {
+  testWidgets('compares each category with the previous month', (tester) async {
     await pumpAnalysisBody(tester, monthOperations);
 
     expect(find.text('Mois précédent : -400.00 €'), findsOneWidget);

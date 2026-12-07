@@ -48,29 +48,33 @@ void main() {
       expect(analysis.shareOf(-580), closeTo(580 / 680, 1e-9));
     });
 
-    test('details the sub-categories of a main category, the largest first', () {
-      final analysis = analyse([
-        buildOperation(amount: -20, categoryId: water.id),
-        buildOperation(amount: -500, categoryId: rent.id),
-        buildOperation(amount: -10, categoryId: housing.id),
-        buildOperation(amount: -30, categoryId: water.id),
-      ]);
+    test(
+      'details the sub-categories of a main category, the largest first',
+      () {
+        final analysis = analyse([
+          buildOperation(amount: -20, categoryId: water.id),
+          buildOperation(amount: -500, categoryId: rent.id),
+          buildOperation(amount: -10, categoryId: housing.id),
+          buildOperation(amount: -30, categoryId: water.id),
+        ]);
 
-      final housingTotal = analysis.categoryTotals.single;
-      final subCategoryAmounts = housingTotal.subCategoryAmounts;
-      expect(
-        subCategoryAmounts.map((subCategory) => subCategory.category),
-        [rent, water, housing],
-      );
-      expect(subCategoryAmounts.map((subCategory) => subCategory.amount), [
-        -500,
-        -50,
-        -10,
-      ]);
-      expect(subCategoryAmounts[1].operationsCount, 2);
-      expect(housingTotal.hasSubCategories, isTrue);
-      expect(housingTotal.shareOf(-500), closeTo(500 / 560, 1e-9));
-    });
+        final housingTotal = analysis.categoryTotals.single;
+        final subCategoryAmounts = housingTotal.subCategoryAmounts;
+        expect(subCategoryAmounts.map((subCategory) => subCategory.category), [
+          rent,
+          water,
+          housing,
+        ]);
+        expect(subCategoryAmounts.map((subCategory) => subCategory.amount), [
+          -500,
+          -50,
+          -10,
+        ]);
+        expect(subCategoryAmounts[1].operationsCount, 2);
+        expect(housingTotal.hasSubCategories, isTrue);
+        expect(housingTotal.shareOf(-500), closeTo(500 / 560, 1e-9));
+      },
+    );
 
     test('keeps the operations of a category, the most recent first', () {
       final olderRent = buildOperation(
@@ -203,13 +207,16 @@ void main() {
       expect(analysis.changeFromPreviousMonth, closeTo(0.4, 1e-9));
     });
 
-    test('has nothing to compare with when the month before has no expense', () {
-      final analysis = analyse([
-        buildOperation(amount: -500, categoryId: rent.id),
-      ]);
+    test(
+      'has nothing to compare with when the month before has no expense',
+      () {
+        final analysis = analyse([
+          buildOperation(amount: -500, categoryId: rent.id),
+        ]);
 
-      expect(analysis.canCompareWithPreviousMonth, isFalse);
-      expect(analysis.changeFromPreviousMonth, isNull);
-    });
+        expect(analysis.canCompareWithPreviousMonth, isFalse);
+        expect(analysis.changeFromPreviousMonth, isNull);
+      },
+    );
   });
 }

@@ -4,11 +4,7 @@ import 'package:flutter/material.dart';
 /// Thin bar of the share that an amount takes in a total, in the color of its category,
 /// followed by the share written out.
 class CategoryShareBar extends StatelessWidget {
-  const CategoryShareBar({
-    super.key,
-    required this.share,
-    required this.color,
-  });
+  const CategoryShareBar({super.key, required this.share, required this.color});
 
   static const double _barHeight = 6;
 
