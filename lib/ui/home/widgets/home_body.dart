@@ -8,6 +8,7 @@ import 'package:econoris_app/ui/home/view_models/home_body_viewmodel.dart';
 import 'package:econoris_app/ui/operations/view_models/loaded_operations.dart';
 import 'package:econoris_app/ui/operations/view_models/operation_action.dart';
 import 'package:econoris_app/ui/operations/view_models/operation_viewmodel.dart';
+import 'package:econoris_app/ui/operations/widgets/month_change_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,6 +31,14 @@ class HomeBody extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        /* The month of the statistics, shared with the analysis screen */
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: const MonthChangeCard(),
+        ),
+
+        const SizedBox(height: 12),
+
         /// Affiche l'index de gestion d'argent
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
