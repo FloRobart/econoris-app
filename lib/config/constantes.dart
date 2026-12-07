@@ -43,13 +43,19 @@ class Constantes {
   static const int minimumFinancialMonthDays = 22;
   static const int maximumFinancialMonthDays = 38;
 
-  /* Codes of the categories of the money that is moved but not spent: the money management index
-     leaves out the expenses of these categories and of their sub-categories */
-  static const Set<String> unavailableMoneyManagementCategoryCodes = {
-    'income',
+  /* Codes of the categories of the money that is moved between accounts, neither spent nor earned:
+     the analysis by category leaves out the operations of these categories and of their sub-categories */
+  static const Set<String> movedMoneyCategoryCodes = {
     'savings',
     'investment',
     'transfers_internal',
     'transfers_loans_to_relatives',
+  };
+
+  /* Codes of the categories of the money that is moved but not spent: the money management index
+     leaves out the expenses of these categories and of their sub-categories */
+  static const Set<String> unavailableMoneyManagementCategoryCodes = {
+    'income',
+    ...movedMoneyCategoryCodes,
   };
 }

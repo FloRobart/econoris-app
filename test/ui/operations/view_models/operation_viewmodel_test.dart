@@ -116,13 +116,18 @@ void main() {
         operationViewModelProvider.future,
       );
 
-      final firstPageStartDate = LoadedOperations.firstPageStartDate(
-        DateTime.now(),
+      /* In the first days of a month, the month before the current one, which the analysis compares it with,
+         starts before the first page: the first loading then goes one page further back */
+      final firstLoadedPageStartDate = LoadedOperations.pageStartDateHolding(
+        FinancialMonthSearchWindow(-1).start,
+        latestPageStartDate: LoadedOperations.firstPageStartDate(
+          DateTime.now(),
+        ),
       );
       expect(repository.requestedPeriods, [
-        (startDate: firstPageStartDate, endDate: null),
+        (startDate: firstLoadedPageStartDate, endDate: null),
       ]);
-      expect(loadedOperations.loadedSince, firstPageStartDate);
+      expect(loadedOperations.loadedSince, firstLoadedPageStartDate);
       expect(loadedOperations.hasOlderOperations, isTrue);
     },
   );
@@ -196,6 +201,26 @@ void main() {
       );
     }
   });
+
+  test(
+    'loads the month before the one the user goes back to, which the analysis compares it with',
+    () async {
+      final repository = _FakeOperationRepository(
+        oldestOperationDate: DateTime(2024, 3, 12),
+      );
+      final container = startViewModel(repository);
+      await container.read(operationViewModelProvider.future);
+
+      goBackMonths(container, 4);
+      await waitForTheLoadings();
+
+      final loadedOperations = container.read(operationViewModelProvider).value!;
+      expect(
+        loadedOperations.isLoadedSince(FinancialMonthSearchWindow(-5).start),
+        isTrue,
+      );
+    },
+  );
 
   test(
     'shows the statistics of an older month once its operations are loaded',

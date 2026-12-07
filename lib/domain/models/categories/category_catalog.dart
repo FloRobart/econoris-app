@@ -43,6 +43,18 @@ class CategoryCatalog {
     return findById(category.parentId);
   }
 
+  /// Finds the main category of a category: the category itself for a main category.
+  /// Returns null when the category, or one of its parents, is not in the catalog.
+  Category? findMainCategory(int? categoryId) {
+    Category? category = findById(categoryId);
+
+    while (category != null && category.parentId != null) {
+      category = findParent(category);
+    }
+
+    return category;
+  }
+
   /// Whether the category, or one of its parents, has one of the given codes.
   /// A sub-category of "Épargne" belongs to the code of "Épargne".
   bool belongsToAny(int categoryId, Set<String> codes) {

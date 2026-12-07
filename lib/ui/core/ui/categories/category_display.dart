@@ -35,10 +35,7 @@ const String unknownCategoryLabel = 'Catégorie inconnue';
 
 /// The icon of a category: the icon of its main category.
 IconData categoryIconOf(CategoryCatalog catalog, Category? category) {
-  Category? mainCategory = category;
-  while (mainCategory != null && mainCategory.parentId != null) {
-    mainCategory = catalog.findParent(mainCategory);
-  }
+  final mainCategory = catalog.findMainCategory(category?.id);
 
   return _mainCategoryIcons[mainCategory?.code] ?? _defaultCategoryIcon;
 }

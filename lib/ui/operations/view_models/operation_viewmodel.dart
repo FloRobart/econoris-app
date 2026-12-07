@@ -31,7 +31,7 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
       return LoadedOperations.empty();
     }
 
-    /* Going back to an older month loads the operations its statistics need */
+    /* Going back to an older month loads the operations its statistics and its analysis need */
     ref.listen(
       monthChangeCardViewModelProvider.select((state) => state.monthOffset),
       (_, monthOffset) => unawaited(_loadOperationsNeededByMonth(monthOffset)),
@@ -113,7 +113,7 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
     );
   }
 
-  /// Loads the operations that the statistics of the month [monthOffset] need, once the first ones are loaded.
+  /// Loads the operations that the month [monthOffset] needs, once the first ones are loaded.
   Future<void> _loadOperationsNeededByMonth(int monthOffset) async {
     try {
       await future;
@@ -122,7 +122,7 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
       return;
     }
 
-    await _loadOperationsSince(FinancialMonthSearchWindow(monthOffset).start);
+    await _loadOperationsSince(_firstDayNeededByMonth(monthOffset));
   }
 
   /// Loads the operations older than the loaded ones, back to the page that holds [date].
@@ -176,10 +176,16 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
     await _loadOperationsSince(_firstDayNeededByShownMonth());
   }
 
-  /// First day whose operations the statistics of the month shown need.
+  /// First day whose operations the month shown needs.
   DateTime _firstDayNeededByShownMonth() {
     final monthOffset = ref.read(monthChangeCardViewModelProvider).monthOffset;
-    return FinancialMonthSearchWindow(monthOffset).start;
+    return _firstDayNeededByMonth(monthOffset);
+  }
+
+  /// First day whose operations the month [monthOffset] needs: its statistics need the operations
+  /// of its own financial month, and its analysis compares it with the month before it, which starts earlier.
+  static DateTime _firstDayNeededByMonth(int monthOffset) {
+    return FinancialMonthSearchWindow(monthOffset - 1).start;
   }
 
   /*=======*/

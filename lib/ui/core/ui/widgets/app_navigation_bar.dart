@@ -11,7 +11,7 @@ class AppNavigationBar extends StatelessWidget {
   /* Ordre des routes dans la barre de navigation */
   static const List<String> orderedRoutes = [
     AppRoutes.home,
-    AppRoutes.operations,
+    AppRoutes.analysis,
     AppRoutes.subscriptions,
   ];
 
@@ -58,12 +58,12 @@ class AppNavigationBar extends StatelessWidget {
           label: 'Accueil',
         ),
         BottomNavigationBarItem(
-          icon: const Icon(Icons.list_alt),
+          icon: const Icon(Icons.pie_chart_outline),
           activeIcon: Icon(
-            Icons.list_alt,
+            Icons.pie_chart_outline,
             color: theme.textSelectionTheme.selectionColor,
           ),
-          label: 'Opérations',
+          label: 'Analyse',
         ),
         BottomNavigationBarItem(
           icon: const Icon(Icons.repeat),
