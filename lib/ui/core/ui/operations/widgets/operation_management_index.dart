@@ -1,8 +1,7 @@
 import 'package:econoris_app/ui/core/ui/operations/view_models/operation_stats_viewmodel.dart';
 import 'package:econoris_app/ui/core/ui/operations/view_models/operation_management_index_viewmodel.dart';
 import 'package:econoris_app/ui/core/ui/utils/format_date.dart';
-import 'package:econoris_app/ui/core/ui/utils/money_management_index_color.dart';
-import 'package:econoris_app/ui/core/ui/utils/money_management_index_text.dart';
+import 'package:econoris_app/ui/core/ui/utils/money_management_index_level.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -85,41 +84,26 @@ class _MoneyManagementIndexValue extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncViewModel = ref.watch(operationManagementIndexViewmodelProvider);
+    final viewModel = ref
+        .watch(operationManagementIndexViewmodelProvider)
+        .value;
 
-    final indexColor = getMoneyManagementIndexColor(
-      asyncViewModel
-              .whenData((viewmodel) => viewmodel.moneyManagementIndex)
-              .value ??
-          0,
-    );
-
-    final indexText = getMoneyManagementIndexText(
-      asyncViewModel
-              .whenData((viewmodel) => viewmodel.moneyManagementIndex)
-              .value ??
-          0,
-    );
+    final level = viewModel?.level ?? MoneyManagementIndexLevel.noIncome;
+    final percentageText =
+        viewModel?.moneyManagementIndexPercentage.toStringAsFixed(0) ?? '0';
 
     return Text.rich(
       TextSpan(
         children: [
           TextSpan(
-            text:
-                asyncViewModel
-                    .whenData(
-                      (viewmodel) => viewmodel.moneyManagementIndexPercentage,
-                    )
-                    .value
-                    ?.toStringAsFixed(0) ??
-                '0',
+            text: percentageText,
             style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(color: indexColor, fontWeight: FontWeight.bold),
+                ?.copyWith(color: level.color, fontWeight: FontWeight.bold),
           ),
           TextSpan(
-            text: ' $indexText',
+            text: ' ${level.label}',
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: indexColor, fontWeight: FontWeight.w600),
+                ?.copyWith(color: level.color, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -135,20 +119,13 @@ class _MoneyManagementIndexIcons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asyncManagementIndex = ref.watch(
-      operationManagementIndexViewmodelProvider,
-    );
+    final viewModel = ref
+        .watch(operationManagementIndexViewmodelProvider)
+        .value;
 
-    return Icon(
-      Icons.speed_outlined,
-      size: size,
-      color: getMoneyManagementIndexColor(
-        asyncManagementIndex
-                .whenData((viewmodel) => viewmodel.moneyManagementIndex)
-                .value ??
-            0,
-      ),
-    );
+    final level = viewModel?.level ?? MoneyManagementIndexLevel.noIncome;
+
+    return Icon(Icons.speed_outlined, size: size, color: level.color);
   }
 }
 

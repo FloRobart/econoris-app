@@ -102,6 +102,7 @@ class OperationStatsViewModel {
     int negativeOperationsCount = 0;
     double negativeOperationsAmount = 0;
 
+    double moneyManagementAvailableIncome = 0;
     double moneyManagementAvailableDepense = 0;
     double moneyManagementIndex = 0;
 
@@ -117,6 +118,13 @@ class OperationStatsViewModel {
       if (operation.amount > 0) {
         positiveOperationsAmount += operation.amount;
         positiveOperationsCount++;
+
+        if (!categoryCatalog.belongsToAny(
+          operation.categoryId,
+          Constantes.unavailableMoneyManagementIncomeCategoryCodes,
+        )) {
+          moneyManagementAvailableIncome += operation.amount;
+        }
       } else {
         negativeOperationsAmount += operation.amount;
         negativeOperationsCount++;
@@ -131,7 +139,7 @@ class OperationStatsViewModel {
     }
 
     moneyManagementIndex =
-        positiveOperationsAmount /
+        moneyManagementAvailableIncome /
         (moneyManagementAvailableDepense.abs() != 0
             ? moneyManagementAvailableDepense.abs()
             : 1);
