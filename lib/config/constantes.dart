@@ -68,4 +68,10 @@ class Constantes {
     'income',
     ...movedMoneyCategoryCodes,
   };
+
+  /* Codes of the categories of the money that comes back from another account but is not earned
+     (an internal transfer, a withdrawal from the savings, a sale of investments, a loan paid back):
+     the money management index leaves out the incomes of these categories and of their sub-categories */
+  static const Set<String> unavailableMoneyManagementIncomeCategoryCodes =
+      movedMoneyCategoryCodes;
 }
