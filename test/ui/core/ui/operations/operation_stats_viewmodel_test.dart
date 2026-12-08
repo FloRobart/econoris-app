@@ -1,3 +1,4 @@
+import 'package:econoris_app/domain/models/categories/category.dart';
 import 'package:econoris_app/domain/models/categories/category_catalog.dart';
 import 'package:econoris_app/domain/models/operations/operation.dart';
 import 'package:econoris_app/ui/core/ui/operations/view_models/operation_stats_viewmodel.dart';
@@ -46,6 +47,56 @@ void main() {
       );
 
       expect(stats.monthlyNegativeOperationsAmount, -600);
+      expect(stats.monthlyMoneyManagementIndex, 10);
+    });
+
+    test('leaves out the internal transfers, in and out', () {
+      const internalTransfers = Category(
+        id: 208,
+        code: 'transfers_internal',
+        label: 'Virements internes',
+        parentId: 20,
+      );
+      const transfers = Category(
+        id: 20,
+        code: 'transfers',
+        label: 'Virements et retraits',
+        parentId: null,
+        children: [internalTransfers],
+      );
+      final categoryCatalog = CategoryCatalog([
+        other,
+        savings,
+        housing,
+        income,
+        transport,
+        transfers,
+      ]);
+
+      final stats = OperationStatsViewModel.fromOperations(
+        [
+          ...operations,
+          buildOperation(amount: 300, categoryId: internalTransfers.id),
+          buildOperation(amount: -200, categoryId: internalTransfers.id),
+        ],
+        0,
+        categoryCatalog,
+      );
+
+      expect(stats.monthlyMoneyManagementIndex, 10);
+    });
+
+    test('leaves out the money taken back from the savings', () {
+      final stats = OperationStatsViewModel.fromOperations(
+        [
+          ...operations,
+          buildOperation(amount: 400, categoryId: savingsAccounts.id),
+        ],
+        0,
+        buildTestCategoryCatalog(),
+      );
+
+      expect(stats.monthlyPositiveOperationsAmount, 1400);
       expect(stats.monthlyMoneyManagementIndex, 10);
     });
 
