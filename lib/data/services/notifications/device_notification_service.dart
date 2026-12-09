@@ -39,7 +39,8 @@ class DeviceNotificationService {
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  /* Status bar icon: the logo in white (android/app/src/main/res/drawable-xxx/ic_stat_econoris.png).
+  /* Status bar icon: the logo in white (android/app/src/main/res/drawable-xxx/ic_stat_econoris.png),
+     made by scripts/generate_notification_icon.py.
      android/app/src/main/res/raw/keep.xml keeps it in the release builds, which remove unused resources */
   static const String _statusBarIcon = 'ic_stat_econoris';
 

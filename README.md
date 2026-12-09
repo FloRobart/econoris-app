@@ -66,6 +66,9 @@ enregistrés par l'API : les mêmes pour tous les appareils de l'utilisateur.
   l'application (`lib/domain/models/notifications/notification_messages.dart`,
   `FinancialDate`) pour Android, et dans l'API pour les navigateurs. Une modification doit être
   faite aux deux endroits.
+- L'icône de la barre d'état (`ic_stat_econoris.png`) est le logo en blanc, avec ses traits
+  noirs découpés : Android ne garde que sa forme. Après un changement du logo, la refaire avec
+  `python3 scripts/generate_notification_icon.py` (il faut Pillow).
 - Les versions release gardent ce dont les notifications planifiées ont besoin grâce à
   `android/app/proguard-rules.pro` et `android/app/src/main/res/raw/keep.xml`.
 
