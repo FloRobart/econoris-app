@@ -15,6 +15,9 @@ class AppRoutes {
   /* Profile */
   static const String profile = '/profile';
 
+  /* Notifications: the reminders to note the expenses, and the end of the month */
+  static const String notifications = '/notifications';
+
   /* Analysis of the expenses and the incomes by category */
   static const String analysis = '/analysis';
 

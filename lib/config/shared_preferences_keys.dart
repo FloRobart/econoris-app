@@ -19,4 +19,14 @@ class SharedPreferencesKeys {
 
   /* Subscription */
   static const String subscriptions = 'subscription';
+
+  /* Notification of the end of the month planned last by this device: one per financial month */
+  static const String plannedMonthEndNotificationMonthStart =
+      'planned_month_end_notification_month_start';
+  static const String plannedMonthEndNotificationDate =
+      'planned_month_end_notification_date';
+
+  /* Day the user put off the invitation to enable the notifications, on the home screen */
+  static const String notificationInvitationPutOffAt =
+      'notification_invitation_put_off_at';
 }
