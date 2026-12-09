@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release builds remove the resources that the code does not name: the status bar icon of the
+     notifications is only named by the Dart code (DeviceNotificationService), so it is kept here -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_econoris" />

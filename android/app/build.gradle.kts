@@ -30,6 +30,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+
+        /* The planned notifications (flutter_local_notifications) use the dates of Java 8,
+           which the oldest supported versions of Android lack */
+        isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
@@ -73,4 +77,9 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    /* Version given by the documentation of flutter_local_notifications */
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

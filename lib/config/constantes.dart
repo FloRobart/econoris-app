@@ -74,4 +74,10 @@ class Constantes {
      the money management index leaves out the incomes of these categories and of their sub-categories */
   static const Set<String> unavailableMoneyManagementIncomeCategoryCodes =
       movedMoneyCategoryCodes;
+
+  /* Bounds of the notification settings, the same as those of the API: the reminders come back every
+     1 to 4 weeks, and the notification of the end of the month comes 5 to 10 days before the next salary */
+  static const int maximumReminderWeekInterval = 4;
+  static const int minimumMonthEndDaysBefore = 5;
+  static const int maximumMonthEndDaysBefore = 10;
 }

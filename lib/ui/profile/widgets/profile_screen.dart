@@ -2,6 +2,7 @@ import 'package:econoris_app/config/app_config.dart';
 import 'package:econoris_app/ui/core/ui/widgets/base_app.dart';
 import 'package:econoris_app/ui/profile/view_models/profile_screen_viewmodel.dart';
 import 'package:econoris_app/ui/profile/widgets/logout_section.dart';
+import 'package:econoris_app/ui/profile/widgets/notification_section.dart';
 import 'package:econoris_app/ui/profile/widgets/overview_section.dart';
 import 'package:econoris_app/ui/profile/widgets/server_section.dart';
 import 'package:econoris_app/ui/profile/widgets/status_section.dart';
@@ -56,6 +57,11 @@ class ProfileScreen extends ConsumerWidget {
                     isEmailVerified: viewModel.isUserEmailVerified,
                     createdAt: viewModel.getUserCreatedAt,
                   ),
+
+                  const SizedBox(height: 12),
+
+                  /// Reminders to note the expenses, and notification of the end of the month
+                  const NotificationSection(),
 
                   /// Servers in use
                   if (!kIsWeb) ...[

@@ -42,6 +42,33 @@ En production, le navigateur ne peut appeler que les adresses listees dans le
 `connect-src` de `nginx.conf`. Une nouvelle adresse doit donc aussi y etre ajoutee,
 puis publiee avec une nouvelle image. En local, `http://localhost` est toujours autorise.
 
+## Notifications
+
+Deux types de notifications, réglés dans **Profil > Notifications**. Les réglages sont
+enregistrés par l'API : les mêmes pour tous les appareils de l'utilisateur.
+
+- **Rappels pour noter ses dépenses** : lundi et vendredi à 13:00 par défaut. Les jours,
+  l'heure et la fréquence (toutes les semaines, ou une semaine sur 2, 3 ou 4) se changent.
+- **Fin du mois financier** : l'argent disponible, 5 à 10 jours avant la prochaine
+  paie (7 par défaut), à l'heure des rappels, une seule fois par mois.
+
+| Plateforme | Fonctionnement |
+|---|---|
+| Android | Notifications locales (`flutter_local_notifications`), planifiées par l'application elle-même : ni Firebase ni services Google, donc compatible F-Droid. WorkManager les planifie à nouveau en arrière-plan, environ toutes les 12 heures quand le réseau est disponible, et Android après un redémarrage. |
+| Web (PC, Android, iPhone une fois Econoris ajouté à l'écran d'accueil) | Web Push : le navigateur s'abonne avec la clé VAPID de l'API, qui envoie les notifications à l'heure du fuseau horaire de l'utilisateur. Le service worker est `web/push/econoris_push_sw.js`, dans son propre dossier : il ne gère aucune requête de l'application. |
+| Linux, Windows, macOS natifs | Pas de notifications : l'écran des notifications l'explique, et les réglages restent modifiables. |
+
+À savoir :
+
+- Android utilise des alarmes inexactes, sans la permission `SCHEDULE_EXACT_ALARM` : un rappel
+  peut arriver quelques minutes après l'heure choisie.
+- Les textes des notifications et le calcul du mois financier existent deux fois : dans
+  l'application (`lib/domain/models/notifications/notification_messages.dart`,
+  `FinancialDate`) pour Android, et dans l'API pour les navigateurs. Une modification doit être
+  faite aux deux endroits.
+- Les versions release gardent ce dont les notifications planifiées ont besoin grâce à
+  `android/app/proguard-rules.pro` et `android/app/src/main/res/raw/keep.xml`.
+
 ## Publication Android
 
 La CI publie l'APK signé sur les GitHub Releases, puis Google Play si ses secrets
