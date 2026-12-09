@@ -15,6 +15,8 @@ class ServerSettingsRepositoryLocal {
     SharedPreferencesKeys.user,
     SharedPreferencesKeys.operations,
     SharedPreferencesKeys.subscriptions,
+    SharedPreferencesKeys.plannedMonthEndNotificationMonthStart,
+    SharedPreferencesKeys.plannedMonthEndNotificationDate,
     Constantes.draftOperationAmountKey,
     Constantes.draftOperationLabelKey,
     Constantes.draftOperationDateKey,

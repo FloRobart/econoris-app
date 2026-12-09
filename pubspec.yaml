@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 4.7.0+4007000
+version: 4.8.0+4008000
 
 environment:
   sdk: 3.13.7
@@ -48,6 +48,16 @@ dependencies:
 
   # App info
   package_info_plus: 10.2.2
+
+  # Notifications. 22.3.3 is the last version that builds with the Android Gradle plugin 8 of
+  # this project: version 23 requires the Android Gradle plugin 9.
+  flutter_local_notifications: 22.3.3
+  timezone: 0.11.2
+  flutter_timezone: 5.1.1
+  # Refreshes the notifications of Android in the background, when the application is closed
+  workmanager: 0.10.10
+  # Web push notifications of the browsers (service worker, PushManager)
+  web: 1.1.2
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

@@ -5,6 +5,7 @@ import 'package:econoris_app/ui/core/ui/operations/widgets/operation_management_
 import 'package:econoris_app/ui/core/ui/operations/widgets/operation_monthly_stats.dart';
 import 'package:econoris_app/ui/core/ui/operations/widgets/operations_list.dart';
 import 'package:econoris_app/ui/home/view_models/home_body_viewmodel.dart';
+import 'package:econoris_app/ui/notifications/widgets/notification_invitation_card.dart';
 import 'package:econoris_app/ui/operations/view_models/loaded_operations.dart';
 import 'package:econoris_app/ui/operations/view_models/operation_action.dart';
 import 'package:econoris_app/ui/operations/view_models/operation_viewmodel.dart';
@@ -31,6 +32,12 @@ class HomeBody extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        /* Until the user enables the notifications, or puts it off */
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12),
+          child: NotificationInvitationCard(),
+        ),
+
         /* The month of the statistics, shared with the analysis screen */
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),

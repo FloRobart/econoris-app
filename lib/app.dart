@@ -1,6 +1,7 @@
 import 'package:econoris_app/routing/router.dart';
 import 'package:econoris_app/ui/core/themes/theme.dart';
 import 'package:econoris_app/ui/core/themes/theme_controller.dart';
+import 'package:econoris_app/ui/notifications/view_models/notification_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,10 @@ class App extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    /* Keeps the notifications of this device up to date while the application runs. Its value
+       never changes: watching it never rebuilds the application */
+    ref.watch(notificationSyncProvider);
+
     final themeModeAsync = ref.watch(themeControllerProvider);
     final themeMode = themeModeAsync.value ?? ThemeMode.system;
     final appLocale = _buildLocaleFromConfig(AppConfig.localization);
