@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:econoris_app/config/constantes.dart';
 import 'package:econoris_app/domain/models/operations/create/operation_create.dart';
 import 'package:econoris_app/domain/models/operations/operation.dart';
 import 'package:econoris_app/domain/use_cases/operations/operation_usecase.dart';
 import 'package:econoris_app/data/services/auth/auth_manager.dart';
+import 'package:econoris_app/ui/core/ui/categories/view_models/category_viewmodel.dart';
 import 'package:econoris_app/ui/core/ui/operations/view_models/financial_month_search_window.dart';
 import 'package:econoris_app/ui/operations/view_models/loaded_operations.dart';
 import 'package:econoris_app/ui/operations/view_models/month_change_card_viewmodel.dart';
@@ -79,12 +81,18 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
   }
 
   /// Cree une operation cote serveur puis met a jour l'etat local.
+  /// For a salary, the server also creates the operations of the subscriptions of the new financial month:
+  /// they are loaded too.
   Future<void> addOperation(OperationCreate body) async {
     final createdOperation = await _useCase.addOperation(body);
     _updateLoadedOperations(
       (loadedOperations) =>
           loadedOperations.withOperationAdded(createdOperation),
     );
+
+    if (_isSalary(createdOperation)) {
+      await _reloadInBackground();
+    }
   }
 
   /// Met a jour une operation cote serveur puis met a jour l'etat local.
@@ -129,6 +137,18 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
       loadedSince: loadedSince,
       oldestOperationDate: oldestOperationDate,
     );
+  }
+
+  /// Loads the operations again while the loaded ones stay on the screen.
+  /// They are kept if the loading fails: the user can still refresh them.
+  Future<void> _reloadInBackground() async {
+    final reloadedOperations = await AsyncValue.guard(_loadRecentOperations);
+    if (!ref.mounted || reloadedOperations.hasError) return;
+
+    state = reloadedOperations;
+
+    /* The older pages are left out by the loading: the month shown may need them */
+    await _loadOperationsSince(_firstDayNeeded());
   }
 
   /// Loads the operations that the month [monthOffset] needs, once the first ones are loaded.
@@ -215,6 +235,18 @@ class OperationViewModel extends AsyncNotifier<LoadedOperations> {
   /// of its own financial month, and its analysis compares it with the month before it, which starts earlier.
   static DateTime _firstDayNeededByMonth(int monthOffset) {
     return FinancialMonthSearchWindow(monthOffset - 1).start;
+  }
+
+  /// Whether [operation] is a salary, which starts a financial month (see FinancialDate).
+  bool _isSalary(Operation operation) {
+    final categoryCatalog = ref.read(categoryViewModelProvider).value;
+
+    return operation.amount > 0 &&
+        (categoryCatalog?.hasCode(
+              operation.categoryId,
+              Constantes.salaryCategoryCode,
+            ) ??
+            false);
   }
 
   /*=======*/
