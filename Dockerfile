@@ -55,5 +55,7 @@ FROM dhi.io/nginx:1.30-debian13@sha256:30510655d924e2e36dd69815d852f2df43868c830
 # Owned by root: the unprivileged nginx process can read these files but not change them
 COPY --from=builder --chown=0:0 /application/build/web /usr/share/nginx/html
 COPY --chown=0:0 nginx.conf /etc/nginx/conf.d/default.conf
+# Default version, which a deployment using other addresses replaces by mounting its own
+COPY --chown=0:0 nginx-api-sources.conf /etc/nginx/conf.d/api-sources.conf
 
 USER 65532:65532

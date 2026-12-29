@@ -31,16 +31,27 @@ flutter run --dart-define-from-file=.env
 
 ### Web: override au runtime via `.env`
 
-1. Copier `.env.example` vers `.env`
-2. Modifier les valeurs selon l'environnement cible
+1. Copier `.env.example`, prérempli avec les valeurs de production, vers `.env`
+2. Modifier les valeurs selon l'environnement cible. En développement, viser les API locales :
+
+    ```bash
+    AUTH_URL=http://localhost:26001
+    DATA_URL=http://localhost:26002
+    ```
+
 3. Build/deployer l'app web normalement
 
 Le fichier `.env` est lu au demarrage (requete sur `/assets/.env`) et permet de
-changer les URLs sans recompiler le code Dart.
+changer les URLs sans recompiler le code Dart. Il est servi à tous les visiteurs : ne jamais
+y mettre de valeur privée.
 
-En production, le navigateur ne peut appeler que les adresses listees dans le
-`connect-src` de `nginx.conf`. Une nouvelle adresse doit donc aussi y etre ajoutee,
-puis publiee avec une nouvelle image. En local, `http://localhost` est toujours autorise.
+En production, le navigateur ne peut appeler que les adresses autorisées par la
+`Content-Security-Policy` de nginx (`connect-src`). Elles sont dans leur propre fichier,
+`nginx-api-sources.conf`, dont l'image contient une version par défaut avec les adresses de
+production. Changer `AUTH_URL` ou `DATA_URL` ne demande donc pas de nouvelle image : il suffit de
+monter une autre version de ce fichier sur `/etc/nginx/conf.d/api-sources.conf`.
+[econoris-wrapper](https://github.com/FloRobart/econoris-wrapper) la génère à chaque déploiement.
+En local, `http://localhost` est toujours autorisé.
 
 ## Notifications
 
